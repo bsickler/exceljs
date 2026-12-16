@@ -165,4 +165,25 @@ describe('DefinedNames', () => {
       {name: 'normal', ranges: ['Sheet1!$C$3']},
     ]);
   });
+
+  describe('range size limit', () => {
+    it('rejects a full-sheet range in the model setter without expanding it', () => {
+      const dn = new DefinedNames();
+      expect(() => {
+        dn.model = [{name: 'big', ranges: ['Sheet1!$A$1:$XFD$1048576']}];
+      }).to.throw(/exceeds the maximum/);
+    });
+
+    it('rejects a full-sheet range via add', () => {
+      const dn = new DefinedNames();
+      expect(() => dn.add('Sheet1!$A$1:$XFD$1048576', 'big')).to.throw(/exceeds the maximum/);
+    });
+
+    it('still accepts large but reasonable ranges', () => {
+      const dn = new DefinedNames();
+      dn.model = [{name: 'ok', ranges: ['Sheet1!$A$1:$Z$100']}];
+      expect(dn.getNames('Sheet1!M50')).to.deep.equal(['ok']);
+      expect(dn.getRanges('ok').ranges).to.deep.equal(['Sheet1!$A$1:$Z$100']);
+    });
+  });
 });
