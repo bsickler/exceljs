@@ -76,4 +76,32 @@ describe('under-dash', () => {
       }
     });
   });
+
+  describe('deepMerge', () => {
+    afterEach(() => {
+      delete Object.prototype.polluted;
+      delete Object.prototype.viaCtor;
+    });
+
+    it('merges nested objects and arrays', () => {
+      const result = _.deepMerge({a: {b: 1}}, {a: {c: 2}, d: [1, 2]});
+      expect(result).to.deep.equal({a: {b: 1, c: 2}, d: [1, 2]});
+    });
+
+    it('does not pollute Object.prototype via __proto__', () => {
+      const payload = JSON.parse('{"__proto__": {"polluted": 1}, "ok": true}');
+      const result = _.deepMerge({}, payload);
+      expect({}.polluted).to.equal(undefined);
+      expect(Object.prototype.polluted).to.equal(undefined);
+      expect(result.ok).to.equal(true);
+    });
+
+    it('does not pollute Object.prototype via constructor.prototype', () => {
+      const payload = JSON.parse(
+        '{"constructor": {"prototype": {"viaCtor": 1}}}'
+      );
+      _.deepMerge({}, payload);
+      expect({}.viaCtor).to.equal(undefined);
+    });
+  });
 });
