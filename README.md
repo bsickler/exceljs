@@ -2377,6 +2377,7 @@ The constructor takes an optional options object with the following fields:
 | useSharedStrings | Specifies whether to use shared strings in the workbook. Default is `false`. |
 | useStyles        | Specifies whether to add style information to the workbook. Styles can add some performance overhead. Default is `false`. |
 | zip              | [Zip options](https://www.archiverjs.com/global.html#ZipOptions) that ExcelJS internally passes to [Archiver](https://github.com/archiverjs/node-archiver). Default is `undefined`. |
+| imageBaseDir     | Directory that `addImage({filename, extension})` may read image files from. Required to use `filename` with the streaming writer; without it, `filename` images are rejected (use `buffer` or `base64` instead). The path is resolved with symlinks followed and must stay inside this directory, and the file must be a png, jpeg, gif, bmp, tiff or webp image. Never pass untrusted input as `filename`. Default is `undefined`. |
 
 If neither stream nor filename is specified in the options, the workbook writer will create a StreamBuf object
  that will store the contents of the XLSX workbook in memory.
