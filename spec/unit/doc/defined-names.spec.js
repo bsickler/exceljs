@@ -149,4 +149,20 @@ describe('DefinedNames', () => {
       {name: 'range', ranges: ['Sheet3!$A$2:$F$2228']},
     ]);
   });
+
+  it('does not pollute Object.prototype for __proto__ sheet or name', () => {
+    const dn = new DefinedNames();
+    dn.model = [
+      {name: 'x', ranges: ['__proto__!$A$1:$B$2']},
+      {name: '__proto__', ranges: ['Sheet1!$A$1']},
+      {name: 'normal', ranges: ['Sheet1!$C$3']},
+    ];
+    expect(Object.keys(Object.prototype)).to.deep.equal([]);
+    expect({}[1]).to.be.undefined();
+    expect(dn.model).to.deep.equal([
+      {name: 'x', ranges: ['\'__proto__\'!$A$1:$B$2']},
+      {name: '__proto__', ranges: ['Sheet1!$A$1']},
+      {name: 'normal', ranges: ['Sheet1!$C$3']},
+    ]);
+  });
 });
