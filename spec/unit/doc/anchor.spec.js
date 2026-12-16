@@ -3,6 +3,18 @@ const {createSheetMock} = require('../../utils/index');
 const Anchor = verquire('doc/anchor');
 
 describe('Anchor', () => {
+  describe('oversized anchors', () => {
+    it('should not allocate columns or rows when reading col/row', function() {
+      this.timeout(2000);
+      const Workbook = verquire('doc/workbook');
+      const ws = new Workbook().addWorksheet('s');
+      const anchor = new Anchor(ws, {nativeCol: 300000000, nativeColOff: 0, nativeRow: 300000000, nativeRowOff: 0});
+      expect(anchor.col).to.equal(300000000);
+      expect(anchor.row).to.equal(300000000);
+      expect(ws._columns || []).to.have.lengthOf(0);
+      expect(ws._rows).to.have.lengthOf(0);
+    });
+  });
   describe('colWidth', () => {
     it('should colWidth equals 640000 when worksheet is undefined', () => {
       const anchor = new Anchor();
