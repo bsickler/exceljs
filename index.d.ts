@@ -1577,6 +1577,12 @@ export interface CsvWriteOptions {
 	encoding: string;
 	map(value: any, index: number): any;
 	includeEmptyRows: boolean;
+	/**
+	 * Prefix string values starting with =, +, -, @, tab or carriage return with a single
+	 * quote so spreadsheet apps do not evaluate them as formulas. Defaults to true.
+	 * Only applies to the default mapper (not a custom `map`).
+	 */
+	escapeFormulae: boolean;
 	formatterOptions: Partial<FastCsvFormatterOptionsArgs>;
 }
 
