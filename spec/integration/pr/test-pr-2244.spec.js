@@ -4,6 +4,7 @@ describe('pull request  2244', () => {
   it('pull request 2244- Fix xlsx.writeFile() not catching error when error occurs', async () => {
     async function test() {
       const workbook = new ExcelJS.Workbook();
+      workbook.imageBaseDir = __dirname;
       const worksheet = workbook.addWorksheet('sheet');
       const imageId1 = workbook.addImage({
         filename: 'path/to/image.jpg', // Non-existent file
