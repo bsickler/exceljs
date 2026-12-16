@@ -2146,6 +2146,7 @@ Options supported when reading XLSX files.
 | Field            |  Required   |    Type     |Description  |
 | ---------------- | ----------- | ----------- | ----------- |
 | ignoreNodes      |     N       |  Array      | A list of node names to ignore while loading the XLSX document. Improves performance in some situations. <br/> Available: `sheetPr`, `dimension`, `sheetViews `, `sheetFormatPr`, `cols `, `sheetData`, `autoFilter `, `mergeCells `, `rowBreaks`, `hyperlinks `, `pageMargins`, `dataValidations`, `pageSetup`, `headerFooter `, `printOptions `, `picture`, `drawing`, `sheetProtection`, `tableParts `, `conditionalFormatting`, `extLst`,|
+| zipLimits        |     N       |  Object     | Limits that protect against zip bombs (malicious archives that expand to huge sizes). Exceeding a limit rejects the load with a `ZipLimitError` before memory is exhausted. Limits are checked against the sizes declared in the archive and again while inflating. Set an individual limit to `null` to disable it. <br/> `maxInputSize` (default 512 MiB): size of the xlsx file <br/> `maxEntries` (default 10000): number of files in the archive <br/> `maxEntrySize` (default 256 MiB): uncompressed size of any one file <br/> `maxTotalSize` (default 1 GiB): uncompressed size of all files together <br/> `maxCompressionRatio` (default 250): uncompressed/compressed ratio of any one file, applied to files of at least `minRatioSize` (default 16 MiB) |
 
 ```javascript
 // read from a file
@@ -2174,7 +2175,15 @@ await workbook.xlsx.load(data, {
   ],
 });
 // ... use workbook
+
+
+// raising a zip bomb limit for a trusted, very large workbook
+await workbook.xlsx.readFile(filename, {
+  zipLimits: {maxTotalSize: 4 * 1024 * 1024 * 1024},
+});
 ```
+
+When reading untrusted uploads, also cap the upload size and run the parsing in a memory-limited worker.
 
 #### Writing XLSX[⬆](#contents)<!-- Link generated with jump2header -->
 
