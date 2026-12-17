@@ -1990,14 +1990,20 @@ Note: As of this version, adjusting or transforming the image is not supported a
 
 ### Add Image to Workbook[⬆](#contents)<!-- Link generated with jump2header -->
 
-The Workbook.addImage function supports adding images by filename or by Buffer.
-Note that in both cases, the extension must be specified.
-Valid extension values include 'jpeg', 'png', 'gif'.
+The Workbook.addImage function supports adding images by filename, Buffer or base64.
+Exactly one of `filename`, `buffer` or `base64` must be given, and the extension must be specified.
+Valid extension values are 'png', 'jpeg', 'jpg', 'gif', 'bmp', 'tiff' and 'webp'.
+
+Reading from `filename` is opt-in: set `workbook.imageBaseDir` to the directory images may be read from.
+Without it, `filename` images are rejected. The path is resolved with symlinks followed and must stay
+inside that directory, and the file must be an image. Never pass untrusted input as `filename`;
+prefer `buffer` or `base64` for such data.
 
 ```javascript
 // add image to workbook by filename
+workbook.imageBaseDir = 'path/to';
 const imageId1 = workbook.addImage({
-  filename: 'path/to/image.jpg',
+  filename: 'image.jpg',
   extension: 'jpeg',
 });
 

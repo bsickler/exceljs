@@ -4,6 +4,7 @@ const {promisify} = require('util');
 const ExcelJS = verquire('exceljs');
 
 const IMAGE_FILENAME = `${__dirname}/../data/image.png`;
+const IMAGE_DIR = `${__dirname}/../data`;
 const TEST_XLSX_FILE_NAME = './spec/out/wb.test.xlsx';
 const fsReadFileAsync = promisify(fs.readFile);
 
@@ -14,6 +15,7 @@ describe('Workbook', () => {
   describe('Images', () => {
     it('stores background image', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;
@@ -47,6 +49,7 @@ describe('Workbook', () => {
 
     it('stores embedded image and hyperlink', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;
@@ -98,6 +101,7 @@ describe('Workbook', () => {
 
     it('stores embedded image with oneCell', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;
@@ -139,6 +143,7 @@ describe('Workbook', () => {
 
     it('stores embedded image with one-cell-anchor', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;
@@ -182,6 +187,7 @@ describe('Workbook', () => {
 
     it('stores embedded image with hyperlinks', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;
@@ -234,6 +240,7 @@ describe('Workbook', () => {
 
     it('image extensions should not be case sensitive', () => {
       const wb = new ExcelJS.Workbook();
+      wb.imageBaseDir = IMAGE_DIR;
       const ws = wb.addWorksheet('blort');
       let wb2;
       let ws2;

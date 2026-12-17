@@ -885,7 +885,7 @@ export interface WorksheetProtection {
 	spinCount: number;
 }
 export interface Image {
-	extension: 'jpeg' | 'png' | 'gif';
+	extension: 'jpeg' | 'png' | 'jpg' | 'gif' | 'bmp' | 'tiff' | 'webp';
 	base64?: string;
 	filename?: string;
 	buffer?: Buffer;
@@ -1779,7 +1779,14 @@ export class Workbook {
 	clearThemes(): void;
 
 	/**
-	 * Add Image to Workbook and return the id
+	 * Directory that addImage({filename}) may read image files from.
+	 * Required to use filename images; without it they are rejected.
+	 */
+	imageBaseDir?: string;
+
+	/**
+	 * Add Image to Workbook and return the id.
+	 * Exactly one of buffer, base64 or filename must be given.
 	 */
 	addImage(img: Image): number;
 
