@@ -183,6 +183,9 @@ const ExcelJS = require('exceljs');
 
 ## ES5 Imports[⬆](#contents)<!-- Link generated with jump2header -->
 
+Note: the package itself requires Node.js 22 or later (`engines.node` is `>=22`, required by fast-csv 6).
+The ES5 build is still produced, but older Node.js versions are no longer supported or tested.
+
 To use the ES5 transpiled code, for example for node.js versions older than 10, use the dist/es5 path.
 
 ```javascript
@@ -2273,6 +2276,12 @@ The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to read t
 The formatterOptions in the options passed to the above write function will be passed to the @fast-csv/format module to write csv data.
  Please refer to the fast-csv README.md for details.
 
+
+Note: fast-csv 5.0.9 and later (ExcelJS uses fast-csv 6) limits the bytes buffered for a single incomplete row to
+ `maxBufferedBytes`, which defaults to 4 MiB. Reading a CSV with a field or row larger than that rejects with a
+ `Parse Error: buffered row exceeds maxBufferedBytes (4194304)` error. To read such files, pass
+ `parserOptions: {maxBufferedBytes: 0}` to disable the cap (only do this for trusted input).
+
 Dates are parsed strictly: a value is only converted to a date if formatting the resulting date with the same format
  reproduces the original text exactly (so `2020-1-5` does not match `YYYY-MM-DD`). Values without an explicit zone are
  interpreted as local time.
@@ -2370,6 +2379,9 @@ const buffer = await workbook.csv.writeBuffer();
 The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to write the CSV file.
  The formatterOptions in the options passed to the above write function will be passed to the @fast-csv/format module to write csv data.
  Please refer to the fast-csv README.md for details.
+
+Since fast-csv 6, fields containing `|` are no longer quoted unnecessarily (for example `a|b,|` instead of `"a|b","|"`), and
+ a custom `escape` formatter option now doubles the escape character and quotes the field.
 
 By default, string values that start with `=`, `+`, `-`, `@`, a tab or a carriage return are written with a leading single quote
  to prevent CSV formula injection. Numbers, booleans and dates are never altered. Pass `escapeFormulae: false` to disable this for trusted data.

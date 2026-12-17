@@ -1538,6 +1538,8 @@ export interface FastCsvParserOptionsArgs {
 	maxRows: number;
 	skipLines: number;
 	skipRows: number;
+	/** Max bytes buffered for an incomplete row (default 4 MiB, 0 disables the cap). */
+	maxBufferedBytes: number;
 }
 
 interface QuoteColumnMap {
