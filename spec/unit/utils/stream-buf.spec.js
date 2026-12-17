@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const {PassThrough} = require('stream');
 
 const StreamBuf = verquire('utils/stream-buf');
 const StringBuf = verquire('utils/string-buf');
@@ -58,5 +59,24 @@ describe('StreamBuf', () => {
         'Chunk must be one of type String, Buffer or StringBuf.'
       );
     }
+  });
+
+  it('pipe() returns the destination so calls can be chained', async () => {
+    const stream = new StreamBuf();
+    stream.write('chained');
+    const first = new PassThrough();
+    expect(stream.pipe(first)).to.equal(first);
+
+    const second = new PassThrough();
+    const chunks = [];
+    const done = new Promise((resolve, reject) => {
+      second.on('data', chunk => chunks.push(chunk));
+      second.on('end', resolve);
+      second.on('error', reject);
+    });
+    expect(first.pipe(second)).to.equal(second);
+    stream.end();
+    await done;
+    expect(Buffer.concat(chunks).toString()).to.equal('chained');
   });
 });

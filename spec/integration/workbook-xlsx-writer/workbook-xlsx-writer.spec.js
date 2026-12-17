@@ -88,6 +88,30 @@ describe('WorkbookWriter', () => {
         });
     });
 
+    it('writes several worksheets that read back', async () => {
+      const wb = new ExcelJS.stream.xlsx.WorkbookWriter({
+        filename: TEST_XLSX_FILE_NAME,
+        useStyles: false,
+      });
+      const names = ['One', 'Two', 'Three'];
+      names.forEach((name, index) => {
+        const ws = wb.addWorksheet(name);
+        ws.getCell('A1').value = `${name}-a`;
+        ws.getCell('B2').value = index + 1;
+        ws.commit();
+      });
+      await wb.commit();
+
+      const wb2 = new ExcelJS.Workbook();
+      await wb2.xlsx.readFile(TEST_XLSX_FILE_NAME);
+      expect(wb2.worksheets.map(ws => ws.name)).to.deep.equal(names);
+      names.forEach((name, index) => {
+        const ws2 = wb2.getWorksheet(name);
+        expect(ws2.getCell('A1').value).to.equal(`${name}-a`);
+        expect(ws2.getCell('B2').value).to.equal(index + 1);
+      });
+    });
+
     it('auto filter', () => {
       const options = {
         filename: TEST_XLSX_FILE_NAME,
