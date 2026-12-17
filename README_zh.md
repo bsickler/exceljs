@@ -2106,7 +2106,7 @@ const buffer = await workbook.xlsx.writeBuffer();
 
 | 属性            |  是否需要   |    类型     | 描述  |
 | ---------------- | ----------- | ----------- | ----------- |
-| dateFormats      |     N       |  Array      | 指定 dayjs 的日期编码格式。 |
+| dateFormats      |     N       |  Array      | 指定日期格式。 |
 | map              |     N       |  Function   | 自定义`Array.prototype.map()` 回调函数，用于处理数据。 |
 | sheetName        |     N       |  String     | 指定工作表名称。 |
 | parserOptions    |     N       |  Object     | [parseOptions 选项](https://c2fo.github.io/fast-csv/docs/parsing/options)  @fast-csv/format 模块以写入 csv 数据。 |
@@ -2164,13 +2164,13 @@ const worksheet = await workbook.csv.readFile(filename, options);
 
 CSV 解析器使用 [fast-csv](https://www.npmjs.com/package/fast-csv) 读取CSV文件。传递给上述写入函数的选项中的 `formatterOptions` 将传递给 @fast-csv/format 模块以写入 csv 数据。 有关详细信息，请参阅 fast-csv README.md。
 
-使用 npm 模块 [dayjs](https://www.npmjs.com/package/dayjs) 解析日期。如果未提供 `dateFormats` 数组，则使用以下 dateFormats：
+日期按严格模式解析（格式化结果必须与原文完全一致）。如果未提供 `dateFormats` 数组，则使用以下 dateFormats：
 
 * 'YYYY-MM-DD\[T\]HH:mm:ss'
 * 'MM-DD-YYYY'
 * 'YYYY-MM-DD'
 
-请参阅 [dayjs CustomParseFormat 插件](https://github.com/iamkun/dayjs/blob/HEAD/docs/en/Plugin.md#customparseformat)，以获取有关如何构造 `dateFormat` 的详细信息。
+支持的格式标记：YYYY、YY、M、MM、MMM、MMMM、D、DD、H、HH、h、hh、m、mm、s、ss、SSS、a、A、Z、ZZ，以及用 [] 括起来的文本（d、dd、ddd、dddd 仅用于输出）。
 
 #### 写 CSV[⬆](#目录)<!-- Link generated with jump2header -->
 
@@ -2178,8 +2178,8 @@ CSV 解析器使用 [fast-csv](https://www.npmjs.com/package/fast-csv) 读取CSV
 
 | 属性            |  是否需要   |    类型     | 描述 |
 | ---------------- | ----------- | ----------- | ----------- |
-| dateFormat       |     N       |  String     | 指定 dayjs 的日期编码格式。 |
-| dateUTC          |     N       |  Boolean    | 指定 ExcelJS 是否使用`dayjs.utc()`转换时区以解析日期。 |
+| dateFormat       |     N       |  String     | 指定日期格式。 |
+| dateUTC          |     N       |  Boolean    | 指定是否以 UTC 而不是本地时间写入日期。 |
 | encoding         |     N       |  String     | 指定文件编码格式。 |
 | includeEmptyRows |     N       |  Boolean    | 指定是否可以写入空行。 |
 | map              |     N       |  Function   | 自定义`Array.prototype.map()` 回调函数，用于处理行值。 |
@@ -2216,7 +2216,7 @@ const options = {
         return value;
       case 1:
         // 第2列是日期
-        return dayjs(value).format('YYYY-MM-DD');
+        return value.toISOString().slice(0, 10);
       case 2:
         // 第3列是一个公式，只写结果
         return value.result;
@@ -2239,7 +2239,7 @@ const buffer = await workbook.csv.writeBuffer();
 
 CSV 解析器使用 [fast-csv](https://www.npmjs.com/package/fast-csv) 编写 CSV 文件。传递给上述写入函数的选项中的 `formatterOptions` 将传递给 @fast-csv/format 模块以写入 csv 数据。有关详细信息，请参阅 fast-csv README.md。
 
-日期使用 npm 模块 [dayjs](https://www.npmjs.com/package/dayjs) 格式化。如果未提供 `dateFormat`，则使用 `dayjs.ISO_8601`。编写 CSV 时，您可以提供布尔值 `dateUTC` 为 `true`，以使 ExcelJS 解析日期，而无需使用 `dayjs.utc()` 自动转换时区。
+日期使用上述格式标记进行格式化。如果未提供 `dateFormat`，则写入 ISO 8601 字符串。编写 CSV 时，可以将 `dateUTC` 设为 `true`，以 UTC 而不是本地时间写入日期。
 
 ### 流式 I/O[⬆](#目录)<!-- Link generated with jump2header -->
 
