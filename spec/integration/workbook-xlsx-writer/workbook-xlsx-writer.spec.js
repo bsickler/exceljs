@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const {promisify} = require('util');
 
 const testUtils = require('../../utils/index');
@@ -516,6 +517,7 @@ describe('WorkbookWriter', () => {
     it('with background image', async () => {
       const options = {
         filename: TEST_XLSX_FILE_NAME,
+        imageBaseDir: path.dirname(IMAGE_FILENAME),
       };
       const wb = new ExcelJS.stream.xlsx.WorkbookWriter(options);
       const ws = wb.addWorksheet('Hello');
@@ -542,6 +544,7 @@ describe('WorkbookWriter', () => {
     it('with background image where worksheet is commited in advance', async () => {
       const options = {
         filename: TEST_XLSX_FILE_NAME,
+        imageBaseDir: path.dirname(IMAGE_FILENAME),
       };
       const wb = new ExcelJS.stream.xlsx.WorkbookWriter(options);
       const ws = wb.addWorksheet('Hello');

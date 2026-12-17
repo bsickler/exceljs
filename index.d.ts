@@ -1948,6 +1948,12 @@ export namespace stream {
 			 * Styles can add some performance overhead. Default is false
 			 */
 			useStyles: boolean;
+
+			/**
+			 * Directory that addImage({filename}) may read image files from.
+			 * Required to use filename images with the streaming writer.
+			 */
+			imageBaseDir: string;
 		}
 
 		interface ArchiverZipOptions {
