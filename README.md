@@ -2213,7 +2213,7 @@ Options supported when reading CSV files.
 
 | Field            |  Required   |    Type     |Description  |
 | ---------------- | ----------- | ----------- | ----------- |
-| dateFormats      |     N       |  Array      | Specify the date encoding format of dayjs. |
+| dateFormats      |     N       |  Array      | Specify the date formats to try when parsing dates (see below). |
 | map              |     N       |  Function   | Custom Array.prototype.map() callback function for processing data. |
 | sheetName        |     N       |  String     | Specify worksheet name. |
 | parserOptions    |     N       |  Object     | [parseOptions options](https://c2fo.github.io/fast-csv/docs/parsing/options)  @fast-csv/format module to write csv data. |
@@ -2273,14 +2273,32 @@ The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to read t
 The formatterOptions in the options passed to the above write function will be passed to the @fast-csv/format module to write csv data.
  Please refer to the fast-csv README.md for details.
 
-Dates are parsed using the npm module [dayjs](https://www.npmjs.com/package/dayjs).
+Dates are parsed strictly: a value is only converted to a date if formatting the resulting date with the same format
+ reproduces the original text exactly (so `2020-1-5` does not match `YYYY-MM-DD`). Values without an explicit zone are
+ interpreted as local time.
  If a dateFormats array is not supplied, the following dateFormats are used:
 
+* 'YYYY-MM-DD\[T\]HH:mm:ssZ'
 * 'YYYY-MM-DD\[T\]HH:mm:ss'
 * 'MM-DD-YYYY'
 * 'YYYY-MM-DD'
 
-Please refer to the [dayjs CustomParseFormat plugin](https://github.com/iamkun/dayjs/blob/HEAD/docs/en/Plugin.md#customparseformat) for details on how to structure a dateFormat.
+The following tokens can be used in a date format (English month and weekday names):
+
+| Token | Output / input |
+| ----- | -------------- |
+| YYYY, YY | four / two digit year |
+| M, MM, MMM, MMMM | month number, zero-padded month number, short name (Jan), full name (January) |
+| D, DD | day of month, zero-padded |
+| d, dd, ddd, dddd | day of week (0-6), min (Su), short (Sun), full (Sunday) - output only |
+| H, HH, h, hh | 24 hour and 12 hour clock hours, optionally zero-padded |
+| m, mm, s, ss | minutes and seconds, optionally zero-padded |
+| SSS | milliseconds, three digits |
+| a, A | am/pm, AM/PM |
+| Z, ZZ | UTC offset as +05:30 or +0530 |
+| \[text\] | literal text |
+
+The separators `- _ : / . , ( )` and whitespace may also be used.
 
 #### Writing CSV[⬆](#contents)<!-- Link generated with jump2header -->
 
@@ -2288,8 +2306,8 @@ Options supported when writing to a CSV file.
 
 | Field            |  Required   |    Type     | Description |
 | ---------------- | ----------- | ----------- | ----------- |
-| dateFormat       |     N       |  String     | Specify the date encoding format of dayjs. |
-| dateUTC          |     N       |  Boolean    | Specify whether ExcelJS uses `dayjs.utc ()` to convert time zone for parsing dates. |
+| dateFormat       |     N       |  String     | Specify the format used to write dates (tokens are listed above). |
+| dateUTC          |     N       |  Boolean    | Specify whether dates are written in UTC rather than local time. |
 | encoding         |     N       |  String     | Specify file encoding format. (Only applies to `.writeFile`.) |
 | includeEmptyRows |     N       |  Boolean    | Specifies whether empty rows can be written. |
 | map              |     N       |  Function   | Custom Array.prototype.map() callback function for processing row values. |
@@ -2328,7 +2346,7 @@ const options = {
         return value;
       case 1:
         // column 2 is a date
-        return dayjs(value).format('YYYY-MM-DD');
+        return value.toISOString().slice(0, 10);
       case 2:
         // column 3 is a formula, write just the result
         return value.result;
@@ -2356,10 +2374,10 @@ The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to write 
 By default, string values that start with `=`, `+`, `-`, `@`, a tab or a carriage return are written with a leading single quote
  to prevent CSV formula injection. Numbers, booleans and dates are never altered. Pass `escapeFormulae: false` to disable this for trusted data.
 
-Dates are formatted using the npm module [dayjs](https://www.npmjs.com/package/dayjs).
- If no dateFormat is supplied, dayjs.ISO_8601 is used.
- When writing a CSV you can supply the boolean dateUTC as true to have ExcelJS parse the date without automatically
- converting the timezone using `dayjs.utc()`.
+Dates are formatted using the tokens listed in the reading section above.
+ If no dateFormat is supplied, an ISO 8601 string is written (`YYYY-MM-DDTHH:mm:ssZ`, with the local UTC offset).
+ When writing a CSV you can supply the boolean dateUTC as true to have ExcelJS write dates in UTC
+ (`YYYY-MM-DDTHH:mm:ss[Z]` by default) instead of converting them to local time.
 
 ### Streaming I/O[⬆](#contents)<!-- Link generated with jump2header -->
 
