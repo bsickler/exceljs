@@ -139,5 +139,100 @@ describe('github issues', () => {
       expect(sheets).to.equal(2);
       await expectNoLeaks();
     });
+
+    describe('truncated input', () => {
+      const ROWS = 3000;
+      const SHEETS = 3;
+      let fullZip;
+
+      before(async function() {
+        this.timeout(30000);
+        const workbook = new ExcelJS.Workbook();
+        for (let s = 1; s <= SHEETS; s++) {
+          const worksheet = workbook.addWorksheet(`Sheet${s}`);
+          for (let r = 1; r <= ROWS; r++) {
+            worksheet.addRow([r, `text ${s}-${r}-${Math.random()}`, Math.random()]);
+          }
+        }
+        fullZip = Buffer.from(await workbook.xlsx.writeBuffer());
+      });
+
+      // reads every row of every worksheet; resolves with the outcome instead of throwing
+      const readAll = async buffer => {
+        const reader = new ExcelJS.stream.xlsx.WorkbookReader(toStream(buffer), {});
+        let rows = 0;
+        try {
+          for await (const worksheet of reader) {
+            // eslint-disable-next-line no-unused-vars
+            for await (const _ of worksheet) {
+              rows++;
+            }
+          }
+        } catch (error) {
+          return {error, rows};
+        }
+        return {rows};
+      };
+
+      it('rejects instead of hanging when the zip ends early, and cleans up', async function() {
+        this.timeout(10000);
+        const {error} = await readAll(fullZip.slice(0, Math.floor(fullZip.length * 0.6)));
+        expect(error).to.be.an('error');
+        expect(error.message).to.match(/truncated|incomplete|unexpected end/i);
+        await expectNoLeaks();
+      });
+
+      [0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99].forEach(fraction => {
+        it(`never hangs when cut at ${fraction * 100}% of the bytes`, async function() {
+          this.timeout(10000);
+          const {error} = await readAll(fullZip.slice(0, Math.floor(fullZip.length * fraction)));
+          expect(error).to.be.an('error');
+          // the cut may land before any worksheet was buffered, in which case there is nothing to clean up
+          await waitForRemoval();
+          created.forEach(({path, cleanupCalls}) => {
+            expect(fs.existsSync(path), path).to.equal(false);
+            expect(cleanupCalls).to.equal(1);
+          });
+        });
+      });
+
+      it('rejects when the cut falls inside a buffered worksheet and between entries', async function() {
+        this.timeout(10000);
+        const zip = await buildZip([
+          ['xl/worksheets/sheet1.xml', SHEET_XML],
+          ['xl/worksheets/sheet2.xml', SHEET_XML.repeat(200)],
+          ['xl/workbook.xml', WORKBOOK_XML],
+          ['xl/sharedStrings.xml', SHARED_STRINGS_XML],
+        ]);
+        const offsets = [];
+        let at = zip.indexOf(Buffer.from('PK\x03\x04', 'latin1'));
+        while (at !== -1) {
+          offsets.push(at);
+          at = zip.indexOf(Buffer.from('PK\x03\x04', 'latin1'), at + 1);
+        }
+        // exactly at an entry boundary, and part way into the second entry
+        const cuts = [offsets[1], offsets[2], offsets[1] + 60, offsets[2] - 5];
+        for (const cut of cuts) {
+          created.length = 0;
+          // eslint-disable-next-line no-await-in-loop
+          const {error} = await readAll(zip.slice(0, cut));
+          expect(error, `cut at ${cut}`).to.be.an('error');
+          // eslint-disable-next-line no-await-in-loop
+          await waitForRemoval();
+          created.forEach(({path, cleanupCalls}) => {
+            expect(fs.existsSync(path), path).to.equal(false);
+            expect(cleanupCalls).to.equal(1);
+          });
+        }
+      });
+
+      it('still reads a complete workbook in full', async function() {
+        this.timeout(20000);
+        const {error, rows} = await readAll(fullZip);
+        expect(error).to.equal(undefined);
+        expect(rows).to.equal(ROWS * SHEETS);
+        await expectNoLeaks();
+      });
+    });
   });
 });
