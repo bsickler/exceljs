@@ -3,6 +3,27 @@ const {createSheetMock} = require('../../utils/index');
 const Column = verquire('doc/column');
 
 describe('Column', () => {
+  describe('fromModel limits', () => {
+    // each of these would allocate hundreds of millions of columns without the cap
+    it('caps an oversized max at 16384 columns', function() {
+      this.timeout(5000);
+      const columns = Column.fromModel(createSheetMock(), [{min: 1, max: 999999999, width: 10}]);
+      expect(columns.length).to.equal(16384);
+    });
+
+    it('caps an oversized min at 16384 columns', function() {
+      this.timeout(5000);
+      const columns = Column.fromModel(createSheetMock(), [{min: 999999999, max: 999999999, width: 10}]);
+      expect(columns.length).to.equal(16384);
+    });
+
+    it('is unaffected for normal ranges', () => {
+      const columns = Column.fromModel(createSheetMock(), [{min: 2, max: 4, width: 10}]);
+      expect(columns.length).to.equal(4);
+      expect(columns[3].width).to.equal(10);
+    });
+  });
+
   it('creates by defn', () => {
     const sheet = createSheetMock();
 

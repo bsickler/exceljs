@@ -40,4 +40,30 @@ const expectations = [
 
 describe('ColXform', () => {
   testXformHelper(expectations);
+
+  describe('column range limits', () => {
+    const open = attributes => new ColXform().parseOpen({name: 'col', attributes});
+
+    it('accepts the full Excel column range', () => {
+      const xform = new ColXform();
+      xform.parseOpen({name: 'col', attributes: {min: '1', max: '16384', width: '9'}});
+      expect(xform.model.min).to.equal(1);
+      expect(xform.model.max).to.equal(16384);
+    });
+
+    it('clamps an oversized max to 16384', () => {
+      const xform = new ColXform();
+      xform.parseOpen({name: 'col', attributes: {min: '1', max: '999999999'}});
+      expect(xform.model.max).to.equal(16384);
+    });
+
+    it('rejects invalid ranges', () => {
+      expect(() => open({min: '1', max: 'abc'})).to.throw(/Invalid column range/);
+      expect(() => open({min: '0', max: '5'})).to.throw(/Invalid column range/);
+      expect(() => open({min: '-3', max: '5'})).to.throw(/Invalid column range/);
+      expect(() => open({min: '16385', max: '16385'})).to.throw(/Invalid column range/);
+      expect(() => open({min: '999999999', max: '999999999'})).to.throw(/Invalid column range/);
+      expect(() => open({min: '5', max: '2'})).to.throw(/Invalid column range/);
+    });
+  });
 });
