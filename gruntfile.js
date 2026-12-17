@@ -32,7 +32,7 @@ module.exports = function(grunt) {
             {
               // enable babel transpile for node_modules
               global: true,
-              presets: ['@babel/preset-env'],
+              presets: [['@babel/preset-env', {targets: {chrome: '70'}}]],
               // core-js should not be transpiled
               // See https://github.com/zloirock/core-js/issues/514
               ignore: [/node_modules[\\/]core-js/],

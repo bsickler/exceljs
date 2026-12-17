@@ -13,7 +13,7 @@
     "url": "https://github.com/exceljs/exceljs.git"
   },
   "engines": {
-    "node": ">=8.3.0"
+    "node": ">=22"
   },
   "main": "./excel.js",
   "browser": "./dist/exceljs.min.js",
@@ -96,12 +96,12 @@
     "pageSetup"
   ],
   "dependencies": {
-    "archiver": "^5.0.0",
-    "fast-csv": "^4.3.1",
+    "archiver": "^7.0.1",
+    "fast-csv": "^6.2.2",
     "jszip": "^3.10.1",
-    "saxes": "^5.0.1",
+    "saxes": "^6.0.0",
     "tmp": "^0.2.4",
-    "unzipper": "^0.10.11"
+    "unzipper": "^0.12.5"
   },
   "devDependencies": {
     "@babel/cli": "^7.10.5",
