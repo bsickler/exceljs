@@ -212,5 +212,31 @@ describe('Worksheet', () => {
 
       checkTable('A1', ws, newValues);
     });
+
+    it('escapes special characters in column names in totals-row formulas', () => {
+      const wb = new Excel.Workbook();
+      const ws = wb.addWorksheet('blort');
+      const names = {
+        'a[b': 'a\'[b',
+        'a]b': 'a\']b',
+        'a#b': 'a\'#b',
+        'a\'b': 'a\'\'b',
+        'x]),1)+SUBTOTAL(109,Other[y': 'x\']),1)+SUBTOTAL(109,Other\'[y',
+        Plain: 'Plain',
+      };
+      Object.keys(names).forEach((name, i) => {
+        const table = ws.addTable({
+          name: `T${i}`,
+          ref: `A${(i * 5) + 1}`,
+          headerRow: true,
+          totalsRow: true,
+          columns: [{name, totalsRowFunction: 'sum'}],
+          rows: [[1], [2]],
+        });
+        expect(table.getFormula(table.table.columns[0])).to.equal(
+          `SUBTOTAL(109,T${i}[${names[name]}])`
+        );
+      });
+    });
   });
 });
