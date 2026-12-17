@@ -100,7 +100,7 @@
     "fast-csv": "^6.2.2",
     "jszip": "^3.10.1",
     "saxes": "^6.0.0",
-    "tmp": "^0.2.4",
+    "tmp": "^0.2.6",
     "unzipper": "^0.12.5"
   },
   "devDependencies": {
