@@ -18,5 +18,22 @@ describe('shared-formula', () => {
         expect(slideFormula(...args)).to.equal(result);
       });
     });
+
+    it('keeps sheet-qualified references intact', () => {
+      expect(slideFormula('Sheet1!A1+my-sheet!$B2+A1', 'A1', 'B2')).to.equal('Sheet1!B2+my-sheet!$B3+B2');
+    });
+
+    it('processes pathological formulas in bounded time', function() {
+      this.timeout(10000);
+      const formula = `${'-'.repeat(60000)}!`;
+      const start = Date.now();
+      expect(slideFormula(formula, 'A1', 'B2')).to.equal(formula);
+      expect(Date.now() - start).to.be.below(500);
+
+      const mixed = `${'a-'.repeat(30000)}A1`;
+      const start2 = Date.now();
+      slideFormula(mixed, 'A1', 'B2');
+      expect(Date.now() - start2).to.be.below(500);
+    });
   });
 });
