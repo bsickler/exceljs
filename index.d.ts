@@ -1457,11 +1457,22 @@ export interface JSZipGeneratorOptions {
 	};
 }
 
+export interface XlsxZipLimits {
+	maxInputSize: number | null;
+	maxEntries: number | null;
+	maxEntrySize: number | null;
+	maxTotalSize: number | null;
+	maxCompressionRatio: number | null;
+	minRatioSize: number | null;
+}
+
 export interface XlsxReadOptions {
 	/**
 	 * The list of XML node names to ignore while parsing an XLSX file
 	 */
 	ignoreNodes: string[];
+	/** Limits guarding against zip bombs; set a limit to null to disable it */
+	zipLimits: Partial<XlsxZipLimits>;
 }
 
 export interface XlsxWriteOptions extends stream.xlsx.WorkbookWriterOptions {
