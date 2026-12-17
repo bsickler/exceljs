@@ -2280,6 +2280,7 @@ Options supported when writing to a CSV file.
 | map              |     N       |  Function   | Custom Array.prototype.map() callback function for processing row values. |
 | sheetName        |     N       |  String     | Specify worksheet name. |
 | sheetId          |     N       |  Number     | Specify worksheet ID. |
+| escapeFormulae   |     N       |  Boolean    | Defaults to `true`. Prefixes string values starting with `=`, `+`, `-`, `@`, tab or carriage return with a single quote so spreadsheet applications do not evaluate them as formulas. Set to `false` only for trusted data. Does not apply when a custom `map` is supplied. |
 | formatterOptions |     N       |  Object     | [formatterOptions options](https://c2fo.github.io/fast-csv/docs/formatting/options/) @fast-csv/format module to write csv data. |
 
 ```javascript
@@ -2336,6 +2337,9 @@ const buffer = await workbook.csv.writeBuffer();
 The CSV parser uses [fast-csv](https://www.npmjs.com/package/fast-csv) to write the CSV file.
  The formatterOptions in the options passed to the above write function will be passed to the @fast-csv/format module to write csv data.
  Please refer to the fast-csv README.md for details.
+
+By default, string values that start with `=`, `+`, `-`, `@`, a tab or a carriage return are written with a leading single quote
+ to prevent CSV formula injection. Numbers, booleans and dates are never altered. Pass `escapeFormulae: false` to disable this for trusted data.
 
 Dates are formatted using the npm module [dayjs](https://www.npmjs.com/package/dayjs).
  If no dateFormat is supplied, dayjs.ISO_8601 is used.
