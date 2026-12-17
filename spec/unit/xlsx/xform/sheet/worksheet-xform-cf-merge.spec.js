@@ -1,4 +1,4 @@
-const {PassThrough} = require('readable-stream');
+const {PassThrough} = require('stream');
 
 const parseSax = verquire('utils/parse-sax');
 const WorksheetXform = verquire('xlsx/xform/sheet/worksheet-xform');

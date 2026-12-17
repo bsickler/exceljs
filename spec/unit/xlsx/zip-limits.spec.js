@@ -1,5 +1,5 @@
 const JSZip = require('jszip');
-const {PassThrough} = require('readable-stream');
+const {PassThrough} = require('stream');
 const {ZipLimitError} = require('../../../lib/utils/zip-limits');
 
 const ExcelJS = verquire('exceljs');

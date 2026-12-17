@@ -1,4 +1,4 @@
-const {PassThrough} = require('readable-stream');
+const {PassThrough} = require('stream');
 const testXformHelper = require('../test-xform-helper');
 
 const parseSax = verquire('utils/parse-sax');
