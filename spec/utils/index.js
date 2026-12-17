@@ -109,6 +109,12 @@ module.exports = {
       _cells: {},
       rows: [],
       columns: [],
+      get _columns() {
+        return this.columns;
+      },
+      findRow(rowNumber) {
+        return this.rows[rowNumber - 1];
+      },
       properties: {
         outlineLevelCol: 0,
         outlineLevelRow: 0,
