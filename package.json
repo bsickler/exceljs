@@ -96,7 +96,7 @@
     "pageSetup"
   ],
   "dependencies": {
-    "archiver": "^5.0.0",
+    "archiver": "^7.0.1",
     "fast-csv": "^4.3.1",
     "jszip": "^3.10.1",
     "readable-stream": "^3.6.0",
