@@ -1,3 +1,4 @@
+const JSZip = require('jszip');
 const testUtils = require('../../utils/index');
 
 const Excel = verquire('exceljs');
@@ -243,6 +244,41 @@ describe('Worksheet', () => {
       }
       expect(nNumberVals).to.deep.equal(1);
       expect(nMergeVals).to.deep.equal(3);
+    });
+  });
+
+  describe('Merge Cells limits on load', () => {
+    async function makeBuffer(ref) {
+      const wb = new Excel.Workbook();
+      const ws = wb.addWorksheet('blort');
+      ws.getCell('A1').value = 'x';
+      ws.mergeCells('A1:B2');
+      const zip = await JSZip.loadAsync(await wb.xlsx.writeBuffer());
+      const name = 'xl/worksheets/sheet1.xml';
+      const xml = await zip.file(name).async('string');
+      expect(xml).to.contain('<mergeCell ref="A1:B2"/>');
+      zip.file(name, xml.replace('<mergeCell ref="A1:B2"/>', `<mergeCell ref="${ref}"/>`));
+      return zip.generateAsync({type: 'nodebuffer'});
+    }
+
+    it('rejects a full-sheet merge range without allocating cells', async function() {
+      this.timeout(5000);
+      const buffer = await makeBuffer('A1:XFD1048576');
+      let error;
+      try {
+        await new Excel.Workbook().xlsx.load(buffer);
+      } catch (e) {
+        error = e;
+      }
+      expect(error).to.be.an('error');
+      expect(error.message).to.contain('Merged cell ranges');
+    });
+
+    it('still loads a normal merge', async () => {
+      const wb = await new Excel.Workbook().xlsx.load(await makeBuffer('A1:C3'));
+      const ws = wb.getWorksheet('blort');
+      expect(ws.getCell('C3').type).to.equal(Excel.ValueType.Merge);
+      expect(ws.getCell('C3').master.address).to.equal('A1');
     });
   });
 });
